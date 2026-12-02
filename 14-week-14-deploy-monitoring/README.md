@@ -118,12 +118,17 @@ Hasil lokal pada 2 Desember 2026, memakai Flutter `3.47.5` dan Dart `3.13.4`:
 | `dart format --output=none --set-exit-if-changed .` | Lulus, 57 file diperiksa, 0 perubahan. Formatter dijalankan langsung dari SDK Dart yang sama. |
 | `flutter analyze --fatal-infos` | Lulus, `No issues found`. |
 | `flutter test --reporter expanded` | Lulus, **54 test**. Fake Analytics pada percobaan awal kurang parameter `items`; signature diperbaiki dan suite dijalankan ulang sampai lulus. |
+| `flutter build appbundle --release` | **Gagal** pada commit `2f415cf4348a75db14e6c580fd1fdd23dc5fde29`: drive C: kehabisan ruang saat Gradle menulis cache dan output R8. AAB belum berhasil dibuat. |
 
 Kelulusan lokal ini belum merupakan bukti CI pada Flutter `3.50.1`. Commit yang memuat hasil pemeriksaan dapat dilihat dengan `git log -1 --format=fuller -- 14-week-14-deploy-monitoring` dari root repository; receipt rilis mencatat commit pembuat AAB setelah tool persiapan dijalankan.
 
 Build native memperingatkan bahwa versi plugin `firebase_analytics`, `firebase_core`, dan `firebase_crashlytics` masih menerapkan Kotlin Gradle Plugin. Kompatibilitas Built-in Kotlin perlu diperiksa saat meningkatkan Flutter berikutnya; jangan mengabaikan validasi dependency untuk menutupi masalah ini.
 
 Percobaan build pertama gagal di `compileReleaseJavaWithJavac`: registrant generated memuat `IntegrationTestPlugin`, sedangkan dependency test dikecualikan dari build release. Saat itu test dan build dijalankan bersamaan pada folder yang sama. Pemeriksaan berikutnya dijalankan berurutan agar registrasi plugin tidak saling ditimpa. Jangan mengedit `GeneratedPluginRegistrant.java` atau menghapus pengujian untuk mengatasi kondisi ini; file tersebut dibuat ulang oleh Flutter dan diabaikan Git.
+
+Build ulang dijalankan sendiri dari source Week 14 yang sudah bersih pada commit `2f415cf4348a75db14e6c580fd1fdd23dc5fde29`. Registrant release sudah tidak memuat plugin test dan proses mencapai optimasi R8, tetapi akhirnya gagal pada `mergeReleaseNativeLibs`, penyimpanan cache `minifyReleaseWithR8`, serta registry daemon Gradle dengan pesan **There is not enough space on the disk**. Pemeriksaan sesudah kegagalan menunjukkan C: memiliki **0 GB** ruang kosong. Cache terkait berada di `%USERPROFILE%\.gradle`; ruang kosong di drive project E: tidak otomatis menyediakan ruang untuk cache pada C:.
+
+**Temuan belum selesai:** sediakan ruang untuk cache Gradle dan direktori sementara, lalu ulangi build AAB pada source yang tercatat. Hasil build ini belum dapat dipakai sebagai kandidat distribusi, belum memiliki receipt AAB sukses, dan belum menjadi bukti kelulusan CI. Kelulusan format, analisis, dan 54 test tetap tercatat terpisah dari kegagalan build tersebut.
 
 `flutter devices` pada 2 Desember 2026 hanya menemukan Windows, Chrome, dan Edge. **Belum ada HP Android yang terhubung; smoke test perangkat dan verifikasi dashboard Crashlytics/Analytics belum dijalankan.** Tidak menjalankan emulator. Status ini masih menjadi pekerjaan yang belum selesai, meskipun pemeriksaan lokal lulus.
 

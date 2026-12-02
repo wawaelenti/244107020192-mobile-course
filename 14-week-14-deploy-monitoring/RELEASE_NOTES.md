@@ -21,5 +21,6 @@ Status: **kandidat internal, menunggu pemeriksaan manual sebelum produksi**. Ver
 - Kompatibilitas plugin Firebase/Kotlin perlu ditinjau sebelum upgrade SDK berikutnya; hasil test logika/widget bukan bukti seluruh integrasi perangkat telah benar.
 - Tool kandidat menyimpan AAB dan receipt lengkap secara lokal pada folder `releases/`, bukan Git, GitHub Releases, atau artefak Actions publik. Keberhasilan penyimpanan kandidat belum diklaim sebelum tool dijalankan pada source yang telah di-commit. Kandidat ini tidak dikirim ke Play Store.
 - Pengiriman error uji dan pencocokan versi `1.0.1 (3)` di dashboard Crashlytics serta event di Analytics masih menunggu HP Android. Konfigurasi berhasil bukan bukti laporan sudah diterima.
+- Build AAB lokal dari commit implementasi `2f415cf4348a75db14e6c580fd1fdd23dc5fde29` mencapai optimasi R8, kemudian gagal karena drive C: penuh saat Gradle menyimpan cache/output native. AAB sukses dan receipt kandidat belum tersedia; lihat hasil pemeriksaan di README. Format, analisis, dan 54 unit/widget test lulus.
 
 Versi berikutnya mengikuti perubahan nyata: perbaikan kompatibel berikutnya dapat memakai `1.0.2+4`; fitur kompatibel memakai kenaikan minor. Naikkan build number pada setiap unggahan distribusi baru dan jangan memindahkan tag rilis yang telah dipublikasikan.
