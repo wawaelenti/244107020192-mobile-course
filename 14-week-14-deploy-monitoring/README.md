@@ -4,6 +4,8 @@ Praktikum ini menyiapkan kandidat internal **Campus Notify `1.0.1+3`** dari proj
 
 Keputusan evaluasi terbaru: **HOLD, jangan perluas distribusi** sampai build kandidat, pengujian perangkat, dan bukti telemetry terpenuhi. Lihat [evaluasi telemetry dan keputusan rilis](#menguji-telemetry-dan-mengambil-keputusan-rilis) beserta temuan yang masih terbuka.
 
+[Laporan rilis beta](campus_notify/docs/release-report.md) mencatat versi/commit, hasil pemeriksaan, status AAB/distribusi/perangkat/dashboard, demonstrasi alternatif, temuan/dampak, penggunaan AI, serta tindak lanjut. [Refleksi praktikum](#refleksi-praktikum-rilis-beta) dijawab pada README ini.
+
 ## Source dan versi kandidat
 
 Versi pada `pubspec.yaml` menyatakan versi aplikasi `1.0.1` dan build number `3`. Patch dinaikkan untuk perbaikan kompatibilitas Android Gradle Plugin; build number naik dari `2` untuk kandidat berikutnya. Source dasar Week 13 sudah dibersihkan dari test probe kegagalan sementara.
@@ -264,3 +266,23 @@ Pemeriksaan lokal pada 2 Desember 2026 menggunakan Flutter `3.47.5` / Dart `3.13
 | Perbandingan stabilitas, reproduksi issue pengguna, aksi Console, persetujuan GO | Belum tersedia / belum dilakukan; keputusan tetap HOLD. |
 
 Test baru memeriksa payload tetap, tepat satu pemanggilan non-fatal dengan stack dan `fatal=false`, urutan SDK, propagasi kegagalan Analytics/Crashlytics, serta penolakan startup entry uji tanpa opt-in. Pemanggilan crash native dilarang oleh fake probe. Hasil ini memeriksa perilaku lokal, bukan penerimaan server atau keberhasilan instalasi. Source dan catatan hasil disimpan melalui commit lokal repository; tidak ada bukti dashboard, angka metrik pengguna, persetujuan reviewer, atau log perangkat yang direkayasa untuk melengkapi tabel.
+
+## Refleksi praktikum rilis beta
+
+### Bukti apa yang diperlukan sebelum memperluas distribusi beta?
+
+Saya membutuhkan kandidat yang dapat ditelusuri dari versi/build number ke commit, hasil pemeriksaan pada source yang sama, AAB dengan SHA-256 dan signing yang sesuai, serta bukti unggahan pada track/layanan privat. Bukti distribusi harus dilanjutkan dengan instalasi nyata: perangkat/OS, versi terpasang, langkah uji alur utama dan kegagalan penting, hasil yang diharapkan/aktual, serta laporan tester yang disamarkan. Pada Campus Notify, alur buat/buka catatan dan feedback beta perlu dibuktikan pada perangkat; test fake tidak membuktikan login/server, SQLite, atau plugin native bekerja.
+
+Saya juga perlu melihat event Analytics dan non-fatal yang benar-benar diterima pada aplikasi, versi, dan perangkat yang tepat, termasuk stack yang cocok dengan source serta pemeriksaan privasi isi laporan. Crash-free users/sessions, jumlah pengguna/sesi, issue baru, pengguna terdampak, dan laporan tester harus dibandingkan pada periode/cohort yang sebanding. Data belum tersedia atau sampel terlalu kecil tidak boleh dianggap sebagai bukti stabilitas. Pada pekerjaan ini, bukti AAB sukses, instalasi, distribusi, dan dashboard belum tersedia; batasannya dicatat dalam [laporan rilis](campus_notify/docs/release-report.md).
+
+### Bagaimana Anda memutuskan untuk menahan atau melanjutkan rilis?
+
+Saya menahan rilis bila bukti wajib belum lengkap, atau ada masalah keamanan, kehilangan data, crash berulang, maupun alur utama yang terblokir. Saya tidak memakai kelulusan test lokal atau persentase crash-free sebagai satu-satunya dasar. Temuan harus direproduksi pada versi/perangkat yang sesuai, dicocokkan dengan stack dan kode, lalu diuji kembali setelah diperbaiki. Hipotesis AI membantu menentukan pemeriksaan, tetapi belum membuktikan penyebab.
+
+Keputusan saat ini **HOLD**, karena AAB belum berhasil dibuat, HP Android belum terhubung, dan telemetry/dashboard serta laporan tester belum terverifikasi. GO baru saya pertimbangkan setelah hambatan ditangani, artefak/distribusi/instalasi terlacak, uji perangkat dan review privasi lulus, serta periode dan sampel observasi disepakati pemilik project. Keputusan harus mencatat bukti, alasan, penanggung jawab, reviewer, serta target versi perbaikan. Jika masalah kritis muncul setelah distribusi, perluasan/promosi ditahan dan prosedur pause/halt sesuai track dijalankan oleh pemilik akses; aplikasi yang sudah terpasang tidak otomatis hilang atau turun versi.
+
+### Data apa yang tidak perlu dikirim ke layanan monitoring?
+
+Token akses/refresh/FCM, password, cookie atau header Authorization, API key privat, email, ID akun/mahasiswa, serial dan ID perangkat/instalasi, URL privat beserta query, serta payload request/response tidak diperlukan untuk menilai perilaku fitur. Isi chat, catatan, formulir feedback, kontak, dan path lokal berisi identitas juga tidak perlu menjadi event, custom key, breadcrumb, atau pesan error.
+
+Untuk evaluasi ini, event cukup berisi nama aksi dan kategori tetap: `beta_feedback_sent` dengan `screen_name=home` serta `outcome=success`/`issue`. Probe memakai `monitoring_setup_check` dengan `source=internal_test` dan error sintetis tetap. Versi/build dan frame source yang relevan membantu diagnosis tanpa menyalin isi data pengguna. Metadata otomatis SDK tetap perlu ditinjau, dibatasi sesuai kebutuhan/persetujuan, dan tidak digandakan menjadi custom identifier. Sebelum log dipakai bersama AI, saya membuat salinan minimal yang disamarkan dan memverifikasi saran AI melalui kode, test, perangkat, serta dashboard; hasil fake lokal tidak menggantikan bukti penerimaan telemetry.
