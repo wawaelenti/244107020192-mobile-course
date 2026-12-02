@@ -1,0 +1,10 @@
+# Release binaries, private receipts, and logs stay local.
+/releases/
+*.aab
+*.apk
+*.jks
+*.keystore
+key.properties
+.env
+.env.*
+!.env.example

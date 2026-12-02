@@ -1,0 +1,61 @@
+name: Week 14 Release Candidate
+
+on:
+  push:
+    branches: [main, develop, feat/week14-release-candidate]
+    paths:
+      - '14-week-14-deploy-monitoring/**'
+      - '.github/workflows/week14-release-candidate.yml'
+  pull_request:
+    paths:
+      - '14-week-14-deploy-monitoring/**'
+      - '.github/workflows/week14-release-candidate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-candidate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 14-week-14-deploy-monitoring/campus_notify
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            14-week-14-deploy-monitoring/campus_notify/android/**/*.gradle.kts
+            14-week-14-deploy-monitoring/campus_notify/android/gradle.properties
+            14-week-14-deploy-monitoring/campus_notify/android/gradle/wrapper/gradle-wrapper.properties
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+          pub-cache: true
+      - name: Record toolchain
+        run: |
+          flutter --version
+          java -version
+      - run: flutter pub get
+      - run: dart run tool/check_version.dart
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+      - run: flutter build appbundle --release
+      - name: Record source and bundle fingerprint
+        run: |
+          echo "Source commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum build/app/outputs/bundle/release/app-release.aab >> "$GITHUB_STEP_SUMMARY"
+      # The AAB is deliberately not uploaded: this repository is not private artifact storage.
