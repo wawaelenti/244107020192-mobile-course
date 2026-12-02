@@ -2,6 +2,8 @@
 
 Praktikum ini menyiapkan kandidat internal **Campus Notify `1.0.1+3`** dari project Week 13. [Catatan rilis](RELEASE_NOTES.md) memuat perubahan dan batasan. Kode berada di [campus_notify](campus_notify/README.md).
 
+Keputusan evaluasi terbaru: **HOLD, jangan perluas distribusi** sampai build kandidat, pengujian perangkat, dan bukti telemetry terpenuhi. Lihat [evaluasi telemetry dan keputusan rilis](#menguji-telemetry-dan-mengambil-keputusan-rilis) beserta temuan yang masih terbuka.
+
 ## Source dan versi kandidat
 
 Versi pada `pubspec.yaml` menyatakan versi aplikasi `1.0.1` dan build number `3`. Patch dinaikkan untuk perbaikan kompatibilitas Android Gradle Plugin; build number naik dari `2` untuk kandidat berikutnya. Source dasar Week 13 sudah dibersihkan dari test probe kegagalan sementara.
@@ -110,7 +112,7 @@ Pesan sukses berbunyi **Feedback dicatat untuk dikirim**: selesainya pemanggilan
 
 Unit/widget test menggunakan fake Analytics dan Crashlytics, tanpa jaringan. Test memeriksa kategori/payload yang tepat, Batal tanpa event, pencegahan ketukan ganda, kegagalan SDK, kedua handler fatal, serta kesesuaian konfigurasi Android dan Dart. Fake tidak membuktikan koneksi ke server Firebase.
 
-Hasil lokal pada 2 Desember 2026, memakai Flutter `3.47.5` dan Dart `3.13.4`:
+Hasil pemeriksaan setup awal pada 2 Desember 2026, memakai Flutter `3.47.5` dan Dart `3.13.4` (implementasi `2f415cf`; hasil lanjutan telemetry dicatat terpisah di bawah):
 
 | Pemeriksaan | Hasil |
 | --- | --- |
@@ -148,3 +150,117 @@ adb shell setprop debug.firebase.analytics.app com.example.campus_notify
 ```
 
 Kirim pilihan dari Home dan cocokkan `beta_feedback_sent`, `screen_name=home`, serta `outcome` dengan pilihan tester. Setelah selesai, nonaktifkan dengan `adb shell setprop debug.firebase.analytics.app .none.`. Catat waktu, commit terpasang (`git rev-parse HEAD`), versi/build, perangkat/OS, langkah, hasil aktual, dan tangkapan layar dashboard yang sudah disamarkan. Jangan lampirkan kredensial, email tester, token, atau data pribadi. Bukti dashboard belum tersedia pada commit ini.
+
+## Menguji telemetry dan mengambil keputusan rilis
+
+### Hasil dan keputusan saat ini
+
+**Keputusan: HOLD, jangan perluas distribusi kandidat `1.0.1+3`.** Penanggung jawab tindak lanjut adalah pemilik project/pelaksana praktikum. Ini adalah keputusan kesiapan kandidat dalam repository; belum ada tindakan penghentian track di Play Console atau pengiriman kepada tester.
+
+| Temuan | Bukti yang tersedia | Tindak lanjut / status |
+| --- | --- | --- |
+| `ENV-01`: build kandidat belum berhasil | Build AAB commit `2f415cf` gagal karena ruang C: habis. Pemeriksaan lanjutan pada 2 Desember 2026 menemukan sekitar 0,13 GB di C: dan 38,86 GB di E:. | Sediakan ruang cache/TEMP, ulangi build dan catat commit serta hash artefak. Terbuka. |
+| `TEL-01`: pengiriman telemetry perangkat belum terbukti | `flutter devices` hanya menemukan Windows, Chrome, Edge. Android belum terhubung. | Hubungkan HP uji, jalankan probe, cocokkan dashboard dengan bukti instalasi. Terbuka. |
+| `OBS-01`: data stabilitas/tester belum tersedia | Belum ada pengamatan dashboard atau laporan instalasi yang dapat dipakai pada evaluasi ini. | Isi bukti dan perbandingan metrik; nilai yang belum diketahui tetap `belum tersedia`, bukan 0 atau 100%. Terbuka. |
+
+Belum ada bug runtime pengguna yang berhasil direproduksi pada evaluasi ini. Kegagalan build karena penyimpanan bukan bukti adanya crash pada perangkat. Versi perbaikan kompatibel berikutnya direncanakan `1.0.2+4` bila diperlukan perubahan kode; memperbaiki lingkungan build saja belum mengharuskan mengganti versi kandidat yang belum diunggah. Setiap unggahan baru tetap memakai build number yang lebih tinggi.
+
+### Build uji dan pemeriksaan penerimaan
+
+Entry khusus [main_telemetry_test.dart](campus_notify/lib/main_telemetry_test.dart) menyediakan tombol pengiriman event dan satu non-fatal buatan, serta tombol crash fatal dengan konfirmasi. Entry hanya berjalan pada Android dalam debug/profile setelah opt-in `TELEMETRY_TEST_DEVICE=true`; startup dalam mode release ditolak. Aplikasi normal dan workflow kandidat tetap menggunakan `lib/main.dart`; probe tidak berjalan otomatis ketika aplikasi dibuka. Target uji ini tidak untuk distribusi kepada pengguna.
+
+Sesudah ruang penyimpanan mencukupi dan HP Android uji tersambung, jalankan dari `campus_notify` dengan ID perangkat sebenarnya:
+
+```powershell
+git rev-parse HEAD
+flutter devices
+adb -s <device_id> shell setprop debug.firebase.analytics.app com.example.campus_notify
+flutter run --profile -d <device_id> -t lib/main_telemetry_test.dart --dart-define=TELEMETRY_TEST_DEVICE=true
+```
+
+Tekan **Kirim event dan satu non-fatal uji** satu kali. Probe bersama pada `lib/services/telemetry_probe.dart` memanggil SDK berurutan: event `monitoring_setup_check` (`source=internal_test`), satu `StateError` dengan marker `WEEK14_FIREBASE_SETUP_CHECK`, `fatal=false`, stack trace lokal, lalu permintaan pengiriman laporan. Tidak ada token, URL, email, ID pengguna, isi formulir, atau custom key berisi data tester. Kegagalan SDK ditampilkan sebagai pesan umum. Berhasilnya pemanggilan SDK tidak menjadi bukti bahwa server telah menerima data.
+
+Alternatif otomatis khusus non-fatal:
+
+```powershell
+flutter test integration_test/firebase_monitoring_test.dart -d <device_id>
+```
+
+Percobaan lokal memakai selector `-d android` untuk menemukan HP tanpa menjalankan emulator. Status aktual percobaan dan pemeriksaan kode dicatat di bagian hasil lanjutan di bawah. Tidak ada pengiriman yang diklaim dari fake test.
+
+Pada project `campus-notify-cc71e`, pilih aplikasi Android `com.example.campus_notify`. Cocokkan event di [Analytics DebugView](https://firebase.google.com/docs/analytics/debugview) dan error di dashboard Crashlytics: versi **1.0.1 (3)**, waktu/zona waktu, jenis perangkat/versi OS, tipe non-fatal, marker tetap, dan stack yang mengarah ke `TelemetryProbe.send`. Periksa juga logs/breadcrumbs/custom keys yang otomatis terlampir. Bila tampak data sensitif, tahan pengumpulan/distribusi, batasi akses bukti, dan tangani bersama pemilik project sebelum menyalin laporan. Jangan membagikan screenshot mentah.
+
+Tunggu pemrosesan dan buka ulang aplikasi untuk memberi kesempatan laporan terkirim. Jika setelah sekitar lima menit laporan uji masih belum tampak, gunakan langkah diagnosis pada [panduan uji Crashlytics resmi](https://firebase.google.com/docs/crashlytics/flutter/test-implementation). Catat `belum diterima` bila belum ada laporan; jangan mengasumsikan test lokal membuktikan ingestion. Setelah pengujian, nonaktifkan debug Analytics:
+
+```powershell
+adb -s <device_id> shell setprop debug.firebase.analytics.app .none.
+```
+
+Untuk event produk `beta_feedback_sent`, gunakan aplikasi normal setelah endpoint/login internal berfungsi, pilih kategori dari Home, lalu cocokkan `screen_name=home` dan `outcome` dengan pilihan. Event probe sintetis dipisahkan dari evaluasi feedback produk. Trafik DebugView dan crash buatan harus ditandai/dikecualikan dari pembandingan stabilitas pengguna nyata.
+
+### Uji fatal hanya pada perangkat uji
+
+Ikuti [panduan uji resmi Flutter](https://firebase.google.com/docs/crashlytics/flutter/test-implementation). Tombol fatal pada entry uji memakai [API `FirebaseCrashlytics.crash()`](https://pub.dev/documentation/firebase_crashlytics/latest/firebase_crashlytics/FirebaseCrashlytics/crash.html), yang sengaja menutup proses native. Setelah mengonfirmasi dan memicu crash, buka ulang aplikasi dari launcher perangkat untuk mengirim laporan. Tidak ada fatal crash yang dijalankan pada pekerjaan ini.
+
+Dokumentasi API menjelaskan bahwa metode native ini tidak menyertakan stack trace dan laporan dikirim pada startup berikutnya. Karena itu jangan menandai stack Dart fatal sebagai sudah diverifikasi melalui tombol tersebut. Stack Dart diverifikasi pada non-fatal `TelemetryProbe.send`; untuk menguji exception Flutter yang dicatat sebagai fatal, gunakan contoh tombol pelempar exception dalam panduan resmi pada build/perangkat uji terpisah, lalu cocokkan handler dan stack yang diterima. Jangan menambah crash pada startup atau menjadikan crash test syarat pada CI biasa.
+
+### Pantau, reproduksi, dan triage
+
+Gunakan [template bukti dan triage](campus_notify/docs/telemetry-evidence.template.md). Simpan salinan yang diisi beserta bukti tersamarkan pada penyimpanan privat, misalnya `releases/telemetry/`, dengan akses reviewer/tester yang berwenang.
+
+Bandingkan baseline dan kandidat pada jendela waktu, zona waktu, track, serta cohort tester yang sebanding. Catat versi/build dan commit, crash-free users **dan** sessions, jumlah pengguna/sesi sebagai denominator, issue baru/regresi, pengguna terdampak per issue, frekuensi kejadian, model/OS, serta laporan tester. Pisahkan crash buatan dan non-fatal dari metrik crash fatal. [Metrik crash-free Firebase](https://firebase.google.com/docs/crashlytics/crash-free-metrics) dihitung untuk fatal; angka tinggi belum membuktikan tidak ada kegagalan non-fatal atau bug alur utama. Sampel kecil atau telemetry yang belum masuk tidak cukup untuk menyetujui rilis.
+
+Untuk tiap issue: tulis hipotesis, simpan frame stack yang relevan, reproduksi pada versi/perangkat yang sesuai dengan data sintetis, bandingkan hasil aktual dengan yang diharapkan, lalu cocokkan frame dengan kode dan test regresi. Bila belum berhasil direproduksi, statusnya `belum terkonfirmasi`; korelasi agregat saja tidak menentukan akar masalah. Prioritas ditentukan dampak: masalah kehilangan data, keamanan, crash berulang, atau alur utama yang terblokir menghentikan perluasan walaupun metrik agregat terlihat baik.
+
+Keputusan **GO** hanya dapat ditinjau setelah build/instalasi, penerimaan telemetry dengan versi dan stack yang cocok, pemeriksaan privasi, serta alur utama pada perangkat terbukti; issue penghambat harus ditangani dan kriteria sampel/periode pengamatan disepakati pemilik project. Kriteria numerik belum ditetapkan pada evaluasi ini. Tidak mengarang ambang atau menandatangani persetujuan atas nama dosen/reviewer.
+
+### Penghentian dan pemulihan distribusi
+
+Jika issue kritis muncul setelah distribusi, pemilik rilis mencatat alasan, bukti tersamarkan, versi/commit/track terdampak, cakupan dampak, waktu, penanggung jawab, keputusan, dan target versi perbaikan sebelum menambah tester atau mempromosikan kandidat.
+
+Untuk track yang mendukung staged rollout, gunakan [prosedur halt resmi Play Console](https://support.google.com/googleplay/android-developer/answer/6346149); halt tidak menghapus aplikasi yang telah terpasang. Fitur [halt untuk rilis 100%](https://support.google.com/googleplay/android-developer/answer/16285429) memiliki batasan, termasuk tidak berlaku pada internal testing dan rilis pertama track. Untuk internal testing, hentikan perluasan/promosi, gunakan kontrol pengujian yang tersedia pada Console, beri arahan melalui kanal privat kepada tester yang berwenang, dan siapkan rilis pengganti; jangan mengasumsikan tombol rollback tersedia atau downgrade otomatis berhasil. Pemulihan dapat memakai source terakhir yang telah tervalidasi dengan build number baru yang lebih tinggi. Periksa kompatibilitas data/migrasi dan instalasi sebelum mengunggah.
+
+Untuk menjeda pengujian internal, pemilik Console mengikuti [prosedur End a test](https://support.google.com/googleplay/android-developer/answer/9845334): buka **Test and release > Testing > Internal testing**, pilih **Manage track** bila ditampilkan, lalu **Pause track**. Pengujian yang dijeda menghentikan update tester; aplikasi yang sudah terpasang tetap ada. Catat hasil aktual dan waktu tindakan, bukan hanya rencana. Untuk staged rollout yang sesuai, jalurnya **Releases > Manage rollout > Halt rollout** pada rilis terdampak.
+
+Setelah perbaikan, ulangi reproduksi, test regresi, build, instalasi, dan observasi pada cohort terbatas. Catat siapa yang menyetujui kelanjutan dan bukti yang mendasarinya. Tidak ada aksi Console, pembagian tautan, atau pemberitahuan tester yang telah dilakukan dari repository ini.
+
+### AI dan log yang boleh dibagikan
+
+Belum ada log perangkat nyata yang dianalisis dengan AI pada evaluasi ini. Sebelum mengirim log, buat salinan minimal yang sudah ditinjau manusia. Hapus token/Bearer header, cookie, password, API key privat, email, ID pengguna/perangkat/instalasi, URL privat beserta query, payload request/response, isi formulir/chat/catatan, dan path lokal berisi identitas. Periksa pula breadcrumbs, custom keys, screenshot, serta exception message; menghapus satu pola token saja tidak menjamin aman. Raw log dan bukti privat tetap di luar Git.
+
+Pertahankan hanya konteks yang diperlukan: versi/build/commit, platform dan versi OS umum, kategori error, penanda sintetis, frame package aplikasi/SDK yang aman, langkah reproduksi memakai data sintetis, dan hasil yang diharapkan/aktual. Bila tidak yakin suatu nilai aman, keluarkan dari salinan dan catat bahwa konteks tersebut disamarkan. Jangan menggunakan service account atau kredensial produksi untuk meminta AI membaca dashboard.
+
+Contoh prompt setelah penyamaran, bukan bukti bug nyata:
+
+```text
+Ini ringkasan sintetis yang telah diperiksa, bukan log mentah:
+versi/build: 1.0.1+3; platform: Android; OS: <versi umum>
+commit: <commit build>; error: StateError WEEK14_FIREBASE_SETUP_CHECK
+frame aman: package:campus_notify/services/telemetry_probe.dart, TelemetryProbe.send
+reproduksi: buka entry uji, tekan kirim sekali
+expected: satu event dan satu laporan non-fatal teramati di dashboard
+actual: <isi hanya hasil yang benar-benar diamati; jika belum ada, tulis belum diverifikasi>
+
+Berikan beberapa hipotesis, bukti pendukung/yang masih kurang,
+dan langkah reproduksi/pemeriksaan untuk membedakannya.
+Jangan menganggap korelasi sebagai akar masalah atau mengarang data dashboard.
+Usulkan pemeriksaan kode, test, dan perangkat untuk memvalidasi tiap hipotesis.
+```
+
+Keluaran AI adalah hipotesis. Cocokkan dengan kode pada commit yang sama, hasil test, reproduksi perangkat, dan stack dashboard sebelum menyimpulkan atau mengubah keputusan HOLD.
+
+### Hasil pelaksanaan lanjutan
+
+Pemeriksaan lokal pada 2 Desember 2026 menggunakan Flutter `3.47.5` / Dart `3.13.4`, tanpa emulator. Paket dan lockfile tidak berubah. `TEMP` dan `TMP` untuk perintah Flutter diarahkan sementara ke `releases/telemetry-local-tmp` di E: yang diabaikan Git; pengaturan sistem tidak diganti.
+
+| Perintah / kegiatan | Hasil aktual |
+| --- | --- |
+| `dart format --output=none --set-exit-if-changed .` | Exit 0; 60 file, 0 perubahan. |
+| `flutter analyze --fatal-infos --no-pub` | Exit 0; `No issues found`. |
+| `flutter test --no-pub --reporter expanded` | Exit 0; **58 test lulus**, termasuk 4 test baru probe. |
+| `flutter test integration_test/firebase_monitoring_test.dart -d android` | Exit 1; `No supported devices found with name or id matching 'android'`. Test belum dijalankan pada perangkat. |
+| Build/run entry profile pada HP, penerimaan event/non-fatal di dashboard | Belum dijalankan; HP belum terhubung dan ruang C: sangat terbatas. |
+| Crash fatal perangkat, validasi versi/model/OS/stack dashboard, pemeriksaan isi laporan | Belum dilakukan. |
+| Perbandingan stabilitas, reproduksi issue pengguna, aksi Console, persetujuan GO | Belum tersedia / belum dilakukan; keputusan tetap HOLD. |
+
+Test baru memeriksa payload tetap, tepat satu pemanggilan non-fatal dengan stack dan `fatal=false`, urutan SDK, propagasi kegagalan Analytics/Crashlytics, serta penolakan startup entry uji tanpa opt-in. Pemanggilan crash native dilarang oleh fake probe. Hasil ini memeriksa perilaku lokal, bukan penerimaan server atau keberhasilan instalasi. Source dan catatan hasil disimpan melalui commit lokal repository; tidak ada bukti dashboard, angka metrik pengguna, persetujuan reviewer, atau log perangkat yang direkayasa untuk melengkapi tabel.
