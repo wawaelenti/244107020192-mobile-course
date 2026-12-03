@@ -1,4 +1,5 @@
-import 'package:campus_notify/data/token_store.dart';
+import 'support/security_fakes.dart';
+
 import 'package:campus_notify/main.dart';
 import 'package:campus_notify/providers/auth_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +22,7 @@ void main() {
   });
 }
 
-class _MemoryTokenStore extends TokenStore {
+class _MemoryTokenStore extends MemorySession {
   @override
   Future<String?> readAccess() async => null;
 }

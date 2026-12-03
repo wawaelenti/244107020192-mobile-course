@@ -14,6 +14,11 @@ tersebut. Bagian verifikasi APK/72 test di bawah adalah snapshot hardening
 awal commit `1d9a53e`; hasil regresi kode lanjutan dicatat terpisah pada
 [ai-review-verification.json](ai-review-verification.json).
 
+Tahap testing berikutnya memisahkan kontrak storage/sesi dan menambah
+penanganan error storage serta uji 401/403, route, refresh/logout. Lihat
+[security-testing.md](security-testing.md) untuk implementasi dan batas bukti
+terbaru; JSON tiap tahap sengaja dipertahankan sebagai snapshot masing-masing.
+
 ## Ruang lingkup dan inventaris
 
 | Aset/data | Penyimpanan atau endpoint | Permission / batas kepercayaan |
@@ -104,7 +109,7 @@ kembali autentikasi mock untuk membuat aplikasi tampak berhasil login.
 | Reproduksi | Isi storage uji dengan sesi, key AI, hitungan kuota, dan setting nonsensitif; lakukan logout. Secara terpisah, isi cache AI dengan respons sintetis, hapus key, lalu ulangi pertanyaan yang sama. Baseline tidak memisahkan penghapusan quota dari credential dan cache lookup mendahului pengecekan key. |
 | Dampak | Logout dapat mereset guard kuota lokal; respons cache dapat dikembalikan meskipun credential AI sudah dihapus. |
 | Kemungkinan / severity awal | Sedang, K2 x D2 = 4, **Sedang**; sensitivitas isi cache dapat menaikkan dampaknya. |
-| Mitigasi nyata | [TokenStore](../campus_notify/lib/data/token_store.dart) menghapus access, refresh, dan key AI secara spesifik, **tetap menghapus BYOK**, tetapi mempertahankan kuota/setting lain. [AiService](../campus_notify/lib/ai/ai_service.dart) memeriksa key sebelum cache dan membersihkan cache saat `close()`. |
+| Mitigasi nyata | [SecureTokenStore](../campus_notify/lib/data/secure_token_store.dart), implementasi kontrak TokenStore saat ini, menghapus access, refresh, dan key AI secara spesifik, **tetap menghapus BYOK**, tetapi mempertahankan kuota/setting lain. [AiService](../campus_notify/lib/ai/ai_service.dart) memeriksa key sebelum cache dan membersihkan cache saat `close()`. |
 | Verifikasi | SEC-003 storage test melalui mock platform secure-storage membuktikan tiga credential hilang sementara kuota/setting tetap; test AI membuktikan permintaan cache setelah key dihapus gagal dan tidak membuat request baru. |
 | Status / sisa | **Diperbaiki dan diuji lokal.** Kuota client masih bukan rate limit server. Ini tidak membuktikan penghapusan forensik RAM/flash atau keamanan perangkat root. |
 

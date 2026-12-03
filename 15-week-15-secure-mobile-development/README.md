@@ -13,6 +13,24 @@ status/risiko sisa serta alasan penerimaan terbatas pada
 [risk-register.md](docs/risk-register.md), dan bukti visual pada
 [screenshots](screenshots/README.md).
 
+## Testing dan verifikasi keamanan
+
+`TokenStore` kini berupa kontrak; `SecureTokenStore` adalah implementasi
+produksi, sedangkan `FakeTokenStore` tidak bergantung pada plugin. Login/refresh
+juga memiliki kontrak `SessionRepository`. Test baru mencakup pembersihan token,
+error storage, input tidak valid, 401/403, penolakan route, sesi dicabut,
+rotasi token dan logout. Entry integration perangkat tersedia.
+
+[Matriks pengujian](docs/security-testing.md) menjelaskan apa yang dibuktikan
+dan apa yang masih tertunda. Error sertifikat baru diuji melalui fault
+injection; **pinning nyata belum diterapkan/diverifikasi**. Test objek pemilik
+lain memakai fake 403, bukan bukti otorisasi server. Tidak memakai emulator.
+Hasil terbaru ada pada [security-testing-verification.json](docs/security-testing-verification.json).
+**96 test lulus**, termasuk 12 unit dan 3 alur widget baru; analyze tanpa issue,
+format 73 file tanpa perubahan. Entry integration diperiksa analyze tetapi belum
+dijalankan sebagai build perangkat.
+Dokumen AI Challenge dan APK/screenshot di bawah adalah snapshot tahap sebelumnya.
+
 ## AI Challenge lanjutan
 
 [Review AI dengan verifikasi](docs/ai-security-review.md) memuat prompt dengan

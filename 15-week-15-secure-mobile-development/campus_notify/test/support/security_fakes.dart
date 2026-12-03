@@ -24,28 +24,46 @@ ResponseBody jsonBody(String body, int status) => ResponseBody.fromString(
   },
 );
 
-class MemorySession extends TokenStore {
-  MemorySession({this.access, this.refresh});
+class FakeTokenStore implements TokenStore {
+  FakeTokenStore({this.access, this.refresh});
   String? access;
   String? refresh;
   int accessReads = 0;
+  int clears = 0;
+  int saves = 0;
+  bool failReadAccess = false;
+  bool failReadRefresh = false;
+  bool failSave = false;
+  bool failClear = false;
   @override
   Future<String?> readAccess() async {
     accessReads++;
+    if (failReadAccess) throw StateError('SYNTHETIC_STORAGE_ERROR');
     return access;
   }
 
   @override
-  Future<String?> readRefresh() async => refresh;
+  Future<String?> readRefresh() async {
+    if (failReadRefresh) throw StateError('SYNTHETIC_STORAGE_ERROR');
+    return refresh;
+  }
+
   @override
   Future<void> save({required String access, required String refresh}) async {
+    saves++;
+    if (failSave) throw StateError('SYNTHETIC_STORAGE_ERROR');
     this.access = access;
     this.refresh = refresh;
   }
 
   @override
   Future<void> clear() async {
+    clears++;
+    if (failClear) throw StateError('SYNTHETIC_STORAGE_ERROR');
     access = null;
     refresh = null;
   }
 }
+
+// Compatibility name for existing Week 15 fixtures; no platform implementation.
+typedef MemorySession = FakeTokenStore;

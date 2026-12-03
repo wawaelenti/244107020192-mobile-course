@@ -5,12 +5,13 @@ import '../config/app_config.dart';
 import '../data/api_client.dart';
 import '../data/auth_repository.dart';
 import '../data/token_store.dart';
+import '../data/secure_token_store.dart';
 
 final tokenStoreProvider = Provider<TokenStore>((ref) {
-  return TokenStore();
+  return SecureTokenStore();
 });
 
-final authRepositoryProvider = Provider<AuthRepository>((ref) {
+final authRepositoryProvider = Provider<SessionRepository>((ref) {
   return AuthRepository(baseUrl: ref.watch(apiBaseUrlProvider));
 });
 
@@ -37,19 +38,23 @@ class AuthNotifier extends AsyncNotifier<bool> {
   @override
   Future<bool> build() async {
     final store = ref.watch(tokenStoreProvider);
-    final token = await store.readAccess();
-    if (token == null) return false;
-    final refresh = await store.readRefresh();
-    if (refresh == null || refresh.isEmpty) {
-      await store.clear();
-      return false;
-    }
     try {
+      final token = await store.readAccess();
+      if (token == null) return false;
+      final refresh = await store.readRefresh();
+      if (refresh == null || refresh.isEmpty) {
+        await store.clear();
+        return false;
+      }
       final verified = await ref.read(authRepositoryProvider).refresh(refresh);
       await store.save(access: verified.access, refresh: verified.refresh);
       return true;
     } catch (_) {
-      await store.clear();
+      try {
+        await store.clear();
+      } catch (_) {
+        throw const TokenStorageException();
+      }
       return false;
     }
   }
@@ -71,8 +76,13 @@ class AuthNotifier extends AsyncNotifier<bool> {
   }
 
   Future<void> logout() async {
-    await ref.read(tokenStoreProvider).clear();
-    ref.invalidateSelf();
+    // Revoke UI access even if the platform refuses credential deletion.
+    state = const AsyncData(false);
+    try {
+      await ref.read(tokenStoreProvider).clear();
+    } catch (_) {
+      state = AsyncError(const TokenStorageException(), StackTrace.empty);
+    }
   }
 
   void handleSessionExpired() {

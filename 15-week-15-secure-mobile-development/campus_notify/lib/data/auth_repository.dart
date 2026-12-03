@@ -9,7 +9,12 @@ class AuthSession {
   final String refresh;
 }
 
-class AuthRepository {
+abstract interface class SessionRepository {
+  Future<AuthSession> login({required String email, required String password});
+  Future<AuthSession> refresh(String refreshToken);
+}
+
+class AuthRepository implements SessionRepository {
   AuthRepository({String baseUrl = AppConfig.apiBaseUrl, Dio? client}) {
     final policy = EndpointPolicy(baseUrl);
     _client = client ?? policy.createClient(baseUrl);
@@ -36,6 +41,7 @@ class AuthRepository {
   }
   late final Dio _client;
 
+  @override
   Future<AuthSession> login({required String email, required String password}) {
     if (!email.trim().contains('@') || password.isEmpty) {
       throw const AuthException();
@@ -46,6 +52,7 @@ class AuthRepository {
     });
   }
 
+  @override
   Future<AuthSession> refresh(String refreshToken) {
     if (refreshToken.isEmpty) throw const AuthException();
     return _request('/auth/refresh', {'refresh_token': refreshToken});

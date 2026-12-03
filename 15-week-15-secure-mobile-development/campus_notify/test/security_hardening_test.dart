@@ -1,6 +1,6 @@
 import 'package:campus_notify/data/auth_repository.dart';
 import 'package:campus_notify/data/api_client.dart';
-import 'package:campus_notify/data/token_store.dart';
+import 'package:campus_notify/data/secure_token_store.dart';
 import 'package:campus_notify/providers/auth_provider.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -185,7 +185,7 @@ void main() {
         'setting': 'keep',
       });
       addTearDown(() => FlutterSecureStorage.setMockInitialValues({}));
-      await TokenStore().clear();
+      await SecureTokenStore().clear();
       const storage = FlutterSecureStorage();
       expect(await storage.read(key: 'access_token'), isNull);
       expect(await storage.read(key: 'refresh_token'), isNull);

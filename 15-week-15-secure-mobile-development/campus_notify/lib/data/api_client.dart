@@ -9,7 +9,7 @@ const _retriedAfterRefreshKey = 'retriedAfterRefresh';
 
 Dio buildApiClient(
   TokenStore store,
-  AuthRepository auth, {
+  SessionRepository auth, {
   String baseUrl = 'https://example-campus-api.test',
   Future<void> Function()? onSessionExpired,
 }) {
@@ -17,7 +17,11 @@ Dio buildApiClient(
   final dio = policy.createClient(baseUrl);
 
   Future<void> expireSession() async {
-    await store.clear();
+    try {
+      await store.clear();
+    } catch (_) {
+      // Deny UI access even when native deletion fails; no success claim.
+    }
     await onSessionExpired?.call();
   }
 
@@ -36,11 +40,22 @@ Dio buildApiClient(
           );
           return;
         }
-        final access = await store.readAccess();
-        if (access != null) {
-          options.headers['Authorization'] = ['Bearer', access].join(' ');
+        try {
+          final access = await store.readAccess();
+          if (access != null) {
+            options.headers['Authorization'] = ['Bearer', access].join(' ');
+          }
+          handler.next(options);
+        } catch (_) {
+          await expireSession();
+          handler.reject(
+            DioException(
+              requestOptions: options,
+              error: const TokenStorageException(),
+              message: 'Session storage unavailable.',
+            ),
+          );
         }
-        handler.next(options);
       },
       onError: (error, handler) async {
         if (error.response?.statusCode != 401) {
@@ -54,30 +69,28 @@ Dio buildApiClient(
           return;
         }
 
-        final refresh = await store.readRefresh();
-        if (refresh == null || refresh.isEmpty) {
-          await expireSession();
-          handler.next(error);
-          return;
-        }
-
         late final AuthSession renewed;
         try {
+          final refresh = await store.readRefresh();
+          if (refresh == null || refresh.isEmpty) {
+            await expireSession();
+            handler.next(error);
+            return;
+          }
           renewed = await auth.refresh(refresh);
-        } catch (refreshError, stackTrace) {
+          await store.save(access: renewed.access, refresh: renewed.refresh);
+        } catch (_) {
           await expireSession();
           handler.reject(
             DioException(
               requestOptions: error.requestOptions,
-              error: refreshError,
-              stackTrace: stackTrace,
+              error: const AuthException(),
               message: 'Session refresh failed',
             ),
           );
           return;
         }
 
-        await store.save(access: renewed.access, refresh: renewed.refresh);
         final request = error.requestOptions;
         final retryOptions = request.copyWith(
           headers: {

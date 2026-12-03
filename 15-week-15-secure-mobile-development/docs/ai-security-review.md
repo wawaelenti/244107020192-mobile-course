@@ -5,6 +5,12 @@ Baseline kode yang direview: commit `1d9a53e` (sesudah hardening awal),
 versi source `1.0.2+4`. Temuan baru: **SEC-009**. Commit lanjutan memuat
 refactoring, test dan laporan ini; lihat `git log -1 -- 15-week-15-secure-mobile-development`.
 
+Dokumen/JSON ini adalah snapshot AI Challenge yang dikirim pada commit `3af59f6`.
+Refactoring berikutnya memisahkan kontrak TokenStore dari SecureTokenStore;
+status dan bukti terbaru berada di [security-testing.md](security-testing.md).
+Referensi implementasi secure storage terkini adalah
+[SecureTokenStore](../campus_notify/lib/data/secure_token_store.dart).
+
 ## Penggunaan AI dan pemilihan konteks
 
 Reviewer awal adalah asisten AI Codex dalam sesi pengerjaan ini. Catatan di
@@ -116,7 +122,7 @@ M5 (komunikasi) memerlukan interceptor/endpoint policy di luar kutipan.
 | --- | --- | --- |
 | AI-01 | **Terbukti lokal.** Test awal pada source baseline gagal karena `failure.message` berisi canary dari JSON rusak. `notesProvider` membungkus pesan failure sebagai Exception; `NotesPage` dan form menyajikan pesan mentah. Source paket sqflite_common juga dapat menyertakan SQL/args dalam `SqfliteDatabaseException.toString`. | Diterima sebagai **SEC-009**, M6, K2 x D3 = 6 Tinggi ketika data catatan sensitif. Jalur JSON terbukti dengan parser nyata; potensi error native diperiksa dari source dan adapter uji. Tidak mengklaim kebocoran remote, crashlytics, atau SQL exception nyata pada Android. |
 | AI-02 | Schema dan factory native/Web saat ini tidak memiliki `owner_id` atau namespace akun. Konteks menguatkan risiko, sudah tercatat sebagai SEC-006. | Tetap terbuka dengan prioritas tinggi; tidak membuat temuan duplikat. Perbaikan pesan tidak memperbaiki isolasi/enkripsi. Uji dua akun native masih belum dilakukan. |
-| AI-03 | [TokenStore](../campus_notify/lib/data/token_store.dart) memakai `FlutterSecureStorage`, bukan SharedPreferences langsung. Nilai bukan konstanta dalam source. | Klaim token plaintext **ditolak sebagai false positive** pada source ini. Keamanan Keystore/browser/root tetap belum dibuktikan; nama API bukan bukti semua platform kebal ekstraksi. Tidak mengganti paket tanpa alasan. |
+| AI-03 | TokenStore pada baseline memakai `FlutterSecureStorage`, bukan SharedPreferences langsung; implementasi ini kemudian dipisahkan ke [SecureTokenStore](../campus_notify/lib/data/secure_token_store.dart). Nilai bukan konstanta dalam source. | Klaim token plaintext **ditolak sebagai false positive** pada source ini. Keamanan Keystore/browser/root tetap belum dibuktikan; nama API bukan bukti semua platform kebal ekstraksi. Tidak mengganti paket tanpa alasan. |
 | AI-04 | Query memakai tabel/order tetap; insert memakai `db.insert` dengan map. Tidak ditemukan penggabungan input pengguna menjadi SQL pada dua operasi tersebut. | SQL injection **tidak terkonfirmasi; ditolak untuk jalur yang ditinjau**. Judul kosong sudah ditolak use case. JSON rusak perlu kegagalan aman, bukan penghapusan data otomatis. |
 | AI-05 | Login kini lewat HTTPS backend, bukan token mock. Startup melakukan refresh, API client menangani 401 dan satu retry. Backend default masih placeholder dan tidak tersedia untuk audit. | Klaim bypass JWT **tidak dapat disimpulkan**. Client menerima token opaque; jangan menanam signing secret atau menganggap decode JWT sebagai otorisasi. Verifikasi server tetap bagian SEC-001 yang terbuka. |
 

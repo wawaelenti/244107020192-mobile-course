@@ -1,6 +1,12 @@
 import 'package:dio/dio.dart';
 
 String apiErrorMessage(DioException error) {
+  if (error.response?.statusCode == 403) {
+    return 'Akses ditolak. Anda tidak memiliki izin.';
+  }
+  if (error.type == DioExceptionType.badCertificate) {
+    return 'Koneksi aman tidak dapat diverifikasi.';
+  }
   if (error.response?.statusCode == 401) {
     return 'Sesi berakhir. Silakan login kembali.';
   }
