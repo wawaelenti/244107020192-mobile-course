@@ -1,0 +1,9 @@
+{
+  "source_commit": "1c644106d51868dbd2953c1f9d9d63de344fd025",
+  "capture": "Flutter widget test render; not Android hardware",
+  "baseline_checks": "Five application/config files byte-identical to Week 14 before hardening",
+  "baseline_test_exit_code": 0,
+  "file": "01-sec001-before.png",
+  "sha256": "e8f62e437dc7b0beb348aa9288f544ac49002a03c18f533d4a3c3872770006c4",
+  "archived_script": "Synthetic input values redacted; original execution passed."
+}

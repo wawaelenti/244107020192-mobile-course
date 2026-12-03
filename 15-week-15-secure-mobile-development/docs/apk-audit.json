@@ -1,0 +1,20 @@
+{
+  "status": "inspected",
+  "file": "app-release.apk",
+  "sha256": "a9c6c021eaf8239bcc444e3a7b70790228db227f08e137c452826fcedcea0481",
+  "size_bytes": 20091034,
+  "entry_count": 116,
+  "manifest_present": true,
+  "native_libraries": [
+    "lib/arm64-v8a/libapp.so",
+    "lib/arm64-v8a/libdartjni.so",
+    "lib/arm64-v8a/libdatastore_shared_counter.so",
+    "lib/arm64-v8a/libflutter.so",
+    "lib/armeabi-v7a/libdartjni.so",
+    "lib/armeabi-v7a/libdatastore_shared_counter.so",
+    "lib/x86_64/libdartjni.so",
+    "lib/x86_64/libdatastore_shared_counter.so"
+  ],
+  "forbidden_key_files": [],
+  "limitations": "File-name checks do not prove absence of secrets in AOT/resources."
+}

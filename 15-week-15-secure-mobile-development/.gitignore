@@ -1,0 +1,10 @@
+.tmp-security/
+releases/
+*.apk
+*.aab
+*.log
+*.jks
+*.keystore
+key.properties
+.env
+.env.*

@@ -1,0 +1,47 @@
+import 'package:campus_notify/data/token_store.dart';
+import 'package:campus_notify/main.dart';
+import 'package:campus_notify/providers/auth_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'capture.dart';
+
+class _MemorySession extends TokenStore {
+  String? access;
+  @override
+  Future<String?> readAccess() async => access;
+  @override
+  Future<void> save({required String access, required String refresh}) async {
+    this.access = access;
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadEvidenceFonts);
+  testWidgets('SEC-001 BEFORE: baseline accepts unverified credentials', (tester) async {
+    tester.view.physicalSize = const Size(1120, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final captureKey = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: captureKey,
+        child: ProviderScope(
+          overrides: [tokenStoreProvider.overrideWithValue(_MemorySession())],
+          child: const MyApp(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), '<SYNTHETIC_EMAIL>');
+    await tester.enterText(find.byType(TextField).at(1), '<SYNTHETIC_PASSWORD>');
+    await tester.tap(find.text('Login'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Login berhasil'), findsOneWidget);
+    await captureWidget(tester, captureKey, '01-sec001-before.png');
+  });
+}

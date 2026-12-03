@@ -1,0 +1,27 @@
+{
+  "kind": "merged XML intermediate, not APK inspection",
+  "stage": "Before SEC-008 advertising-permission hardening; superseded by final apk-manifest-review.txt",
+  "path": "build/app/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml",
+  "permissions": [
+    "android.permission.INTERNET",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.WAKE_LOCK",
+    "android.permission.VIBRATE",
+    "com.google.android.c2dm.permission.RECEIVE",
+    "com.google.android.gms.permission.AD_ID",
+    "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+    "android.permission.ACCESS_ADSERVICES_AD_ID",
+    "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+    "com.example.campus_notify.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "application_flags": {
+    "allowBackup": "false",
+    "fullBackupContent": "false",
+    "dataExtractionRules": "@xml/data_extraction_rules",
+    "usesCleartextTraffic": "false",
+    "networkSecurityConfig": "@xml/network_security_config",
+    "debuggable": null
+  }
+}

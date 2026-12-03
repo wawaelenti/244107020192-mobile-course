@@ -1,0 +1,101 @@
+{
+  "version": "1.0.2+4",
+  "baseline_commit": "1c644106d51868dbd2953c1f9d9d63de344fd025",
+  "build_source": "uncommitted Week 15 working tree; not claimed as baseline commit binary",
+  "source_tree_sha256": "de91894ba5b9227e4556d0afdf6ebe3ac6718ff614db30875af59a62ab89a9f6",
+  "source_files": {
+    "android/app/build.gradle.kts": "fb6ff77103cc29ea29c0f4a50488d3290637c9a71640aeaf971e4e1ad9ddd4c1",
+    "android/app/src/main/AndroidManifest.xml": "49dcec21a1306f2140f123bf9c6ca984240ed2ef5e1eac38d697319ff2ab2156",
+    "android/app/src/main/res/drawable/launch_background.xml": "94433756fe10005ddd6fc55cc5c0b1e9f3c10b66a08ceac795ece6713d34e28a",
+    "android/app/src/main/res/drawable-v21/launch_background.xml": "7ca6d5cec2169c5a98661a119db23a6f3399c8fef2256ff04f3a642831282478",
+    "android/app/src/main/res/values/styles.xml": "937d7c82f539c72eb94fd3a3773f29b3d3fef1997213c92cb632298cedf4bda9",
+    "android/app/src/main/res/values-night/styles.xml": "8c5bad5152f217e837519f9c15211d19f39bd45f5f67faf6dd81cb4b299e518f",
+    "android/app/src/main/res/xml/data_extraction_rules.xml": "eda9dddce1e895de1efd716fe75e244187bf8f91a3bb7444c6ea1731e51c74a8",
+    "android/app/src/main/res/xml/network_security_config.xml": "eb5f5c57a88fc656cb97ee142694b996b286064ba973e51e0158bcdff08b34f2",
+    "android/gradle.properties": "e2b39f79fea3f7cb76978da6586c63e23619d2be0452536b1ca86486ab6ef67b",
+    "android/settings.gradle.kts": "2044321e10cf11ccc68919dfca3964a7c6c49d6d3b21bc05a98a637d2ae4bb4a",
+    "lib/ai/ai_service.dart": "0aa927c3015f759af1c4c6856580efe738cae649833122aa8a4a71697d38d29e",
+    "lib/config/app_config.dart": "ef08223ed9b889333b4b2febba991b60ad9d5e2397c6a5e6dcb9cd9ab7d52c41",
+    "lib/config/endpoint_policy.dart": "675ac32c32e412d5b2e26799d0859b4017509045ac70da9ccfce727eeae6571c",
+    "lib/core/failures.dart": "a152cf94ca509a340a66d32d7562c839037c746fc66c1df8a18928c4b5ff9511",
+    "lib/data/api_client.dart": "48d75089b5550c96de19bb588a4d867cb6f89599614e8435b1694c94238564ca",
+    "lib/data/api_errors.dart": "f4738e79ab5fb45bc47b7656fefdef1c751596d449367dd4ddfebe5408bd6734",
+    "lib/data/auth_repository.dart": "b50cf1f2a7085aad626c2da8b05dbefe16391a19a00812ba9ef9d99e85705866",
+    "lib/data/token_store.dart": "4c00afb958f8395f2f3d68cd38a1b5c0b5574a4b04ce12a3b2c54f254a34522c",
+    "lib/features/chat_screen.dart": "6443965fb94e07f64040b7765fd12d6f22ba3f59c1fc504f457fee94795787c9",
+    "lib/features/notes/data/datasources/local/notes_database.dart": "8098ca14538428d1659fc0c8f3f20aa79776be78272925e7fb37ccc4119c277d",
+    "lib/features/notes/data/models/note_model.dart": "fe8a457928971a57deb8843dcaeb1afcedd41d78a837a7990bf9d299cb288823",
+    "lib/features/notes/data/providers/note_data_providers.dart": "bdcab4bd8771c107fa619cd81bd4ccaa2bcda51245d15defbed2b470810dc9f2",
+    "lib/features/notes/data/repositories/cached_note_repository.dart": "e2f07ec60d014355192e321cf8f408985a5fd3d051c8293551cccfb9164db665",
+    "lib/features/notes/data/repositories/json_note_repository.dart": "1eb76c71577df74a1e5d27c1fdb7fdc8519e89c586eb86ae9d3385cd6550a7e8",
+    "lib/features/notes/data/repositories/note_repository_impl.dart": "2296f09f5feb277b1c416d75dcc3b75c2daffb7441a11b6dd255282d0e17cf3f",
+    "lib/features/notes/data/repositories/platform_note_repository.dart": "8efab49262d7b4eb44f3147290446ee9eb6dbf50765a5b21b43b579682e97126",
+    "lib/features/notes/data/repositories/platform_note_repository_native.dart": "8eaecb0fe20a82843e3fc8b68e5f5efa67f05f74c04fb7da6b25ade8a95d63da",
+    "lib/features/notes/data/repositories/platform_note_repository_web.dart": "3d54067f3716a6af055b282fd477dfacf67f24a3db3f5a7b8fc5b0f5e3c43a2a",
+    "lib/features/notes/domain/entities/note.dart": "310a8aa7b7fd5a4ab814bafeeaf99c011954af82ed6fcf4a93ea2f46f35db5fa",
+    "lib/features/notes/domain/repositories/note_repository.dart": "efa0a364fc99d79dde36a6541509304cf478e58923a6859a9ea5cbbc40306790",
+    "lib/features/notes/domain/usecases/add_note.dart": "51c1a734f8b80a04b045181eea34c7af8afe717722d532792a64eae33ea4ca21",
+    "lib/features/notes/domain/usecases/get_notes.dart": "5c53ce06990b5a442f9fde3040de946fd1ce83c9cd55c6ed13801fda369daa95",
+    "lib/features/notes/presentation/page/add_note_page.dart": "14b520906773997d4455cdc9e7eaec947573c7975f86a5b9b8d67cb55e0bb027",
+    "lib/features/notes/presentation/page/note_page.dart": "247a38b7b1f46cde096f89196fd475451f2eb862b560e1f4535b5d1eb4a11f95",
+    "lib/features/notes/presentation/providers/note_providers.dart": "279164386fe45471043deefcdf78f197a44e36d96d0e373a8a95f887e8b27df3",
+    "lib/features/notes/presentation/widgets/error_view.dart": "2e4aca3643d209b22c57aa2f73bfcb41f55a32a941577154d9c4061c931c711c",
+    "lib/features/notes/presentation/widgets/notes_list.dart": "4818fa8fadbda62805fc3e430a1e0592888cca106e530c22ec4b36b57ed84ca6",
+    "lib/firebase_options.dart": "b1e0e2c8ba524f863673a8f1b9a70e2b0c81d72b523860dea78d10200ef65c9e",
+    "lib/main.dart": "056ddd8bb0a2b538ed1f8a675a01fa0fe642eace615bbaeb61118167d11e7f57",
+    "lib/main_performance.dart": "fa61a62d0327b32fd40feda0032a45ebcc425a1c7c94b79ae082390a696cdf66",
+    "lib/main_telemetry_test.dart": "8ad4b54551592eaa4ce5f7c916bf7aeae7153fbc2a14ed66793444ad00f18ae8",
+    "lib/pages/announcement_page.dart": "02025837b5465c92ad399275e7d6a14f43a06a3260d552261ed33631b8ae85d3",
+    "lib/pages/home_page.dart": "6eb3e2a01f96f8cdd90e2cbd0de3fdc7a0fc7bfb3e8a10cb3f5e95b8dd9efac6",
+    "lib/pages/login_page.dart": "27b6968caf58e62772598bd7d2122493a8fb8c1b607b9a4f4bef2d7fa848aaac",
+    "lib/providers/auth_provider.dart": "a8e5b575c9c389e76b22ec7be876de3f42dd65b515399730ada0cd7b230ac9fa",
+    "lib/routes.dart": "e01ec8eb772377f3b7a2063e9c069cb46d0e1d5d5e77bada29d489e958f343ac",
+    "lib/services/beta_feedback_analytics.dart": "611a192c034685f1f049211e43f5cf7adb4d445185b0696aeb07559991e6f440",
+    "lib/services/push_service.dart": "0be5c68e35d97fd5c465033630841bf323a93374093e57fbf6405ff6b1eb036d",
+    "lib/services/safe_error_reporter.dart": "5028f161a0ffb6adfe4a32f9da5635c63d33b334c645848870f8860ae51e8168",
+    "lib/services/telemetry_probe.dart": "0d2fe982f665318aab34b7d533e77c680fa3e81e5c6a29e7e7c679460a79924c",
+    "pubspec.yaml": "d55aa3c6e13f8c687c342a93ee5736d367c9da81a2b36f9dd8dcae870eae9cfd",
+    "pubspec.lock": "079e1cadeeb1d7e993a3619212fd71f83e42d24040af8cf18403714b7bbda252",
+    "android/app/src/main/kotlin/com/example/campus_notify/MainActivity.kt": "0c6c0d7d165a27a6e43f57839a6849c18a76e0892832032dd95e573c53893eea",
+    "android/gradle/wrapper/gradle-wrapper.properties": "b690d26223576fe4e63889fad9a00df81945cb870b9476cc5a563152a1a88a74"
+  },
+  "checks": {
+    "pub_get_exit_code": 0,
+    "format": {
+      "exit_code": 0,
+      "dart_files": 65,
+      "changed": 0
+    },
+    "analyze": {
+      "exit_code": 0,
+      "fatal_infos": true
+    },
+    "test": {
+      "exit_code": 0,
+      "passed": 72
+    },
+    "baseline_capture": {
+      "exit_code": 0,
+      "passed": 1
+    },
+    "apk_build": {
+      "status": "passed_before_ad_permission_review",
+      "exit_code": 0,
+      "seconds": 949.6
+    }
+  },
+  "device": {
+    "android_connected": false,
+    "emulator_used": false
+  },
+  "screenshot_type": "Actual Flutter test rendered frames, not physical device screenshots",
+  "screenshots": {
+    "01-sec001-before.png": "e8f62e437dc7b0beb348aa9288f544ac49002a03c18f533d4a3c3872770006c4",
+    "02-sec001-after.png": "35e19593779ace1aa1218742256ca1d3fc4036de03fe8eefa0885758e4277a2d"
+  },
+  "scope_note": "Fingerprint covers exactly source_files, not generated build outputs or full SDK; not a reproducible-build claim.",
+  "signature": {
+    "verify_exit_code": 0,
+    "android_debug_certificate": true
+  }
+}

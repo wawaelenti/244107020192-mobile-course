@@ -1,0 +1,58 @@
+# Week 15 - Secure Mobile Development
+
+Latihan keamanan melanjutkan aplikasi **Campus Notify** dari praktikum Week 14,
+commit `1c644106d51868dbd2953c1f9d9d63de344fd025`, versi `1.0.1+3`.
+Salinan untuk hardening berada di [campus_notify](campus_notify/README.md), versi
+`1.0.2+4`. Hanya source yang dilacak Git disalin; cache, binary, material signing,
+dan tool rilis khusus Week 14 tidak dibawa.
+
+[Threat model awal](docs/threat-model.md) memuat tujuh aset, ancaman yang relevan,
+kontrol yang terlihat pada source, celah yang masih terbuka, dan tingkat risiko.
+Hasil review dan perbaikan ada pada [security-review.md](docs/security-review.md),
+status/risiko sisa serta alasan penerimaan terbatas pada
+[risk-register.md](docs/risk-register.md), dan bukti visual pada
+[screenshots](screenshots/README.md).
+
+## Perbaikan nyata
+
+1. Mengganti autentikasi mock dengan kontrak HTTPS backend, memverifikasi sesi
+   tersimpan, menangani pasangan token yang dirotasi, dan menolak kegagalan.
+2. Menahan request di luar origin API/HTTP sebelum membaca token, menonaktifkan
+   redirect otomatis dan membatasi timeout.
+3. Menghapus credential logout secara spesifik termasuk key AI, menjaga quota,
+   dan menolak cache AI jika key sudah dihapus.
+4. Membatasi error telemetry/UI ke pesan aman, stack yang diizinkan, tanpa body
+   provider mentah dan tanpa pelaporan rekursif ketika SDK gagal.
+5. Menonaktifkan backup/extraction data aplikasi dan menyatakan kebijakan
+   cleartext/system-CA Android.
+6. Menghapus tiga permission iklan yang ditemukan pada APK hasil merge SDK dan
+   menonaktifkan pengumpulan Advertising ID/personalisasi iklan default.
+
+Backend default tetap placeholder. Kontrak backend, otorisasi server, isolasi
+akun catatan, perlindungan perangkat dan review metadata layanan belum terbukti
+siap produksi. **HOLD untuk perluasan distribusi**; test lokal bukan pentest.
+
+## Menjalankan pemeriksaan
+
+Jalankan berurutan dari `campus_notify`, terutama test dan build karena keduanya
+dapat memperbarui registrasi plugin generated:
+
+```powershell
+flutter pub get
+dart format --output=none --set-exit-if-changed .
+flutter analyze --fatal-infos --no-pub
+flutter test --no-pub --reporter expanded
+python tool/security_scan.py
+flutter build apk --release --target-platform android-arm64
+python tool/audit_apk.py build/app/outputs/flutter-apk/app-release.apk --output ../docs/apk-audit.json
+```
+
+Hasil lokal: **72 test lulus**, analyze tanpa issue, format 65 file tanpa
+perubahan, dan build APK ARM64 berhasil. Inspeksi 116 entri ZIP, manifest
+terkompilasi, serta verifikasi signature berhasil. APK final versi `1.0.2+4`
+tidak lagi meminta tiga permission iklan; signing masih debug internal.
+Detail, fingerprint source dan hash APK ada pada [hasil verifikasi](docs/verification.json).
+
+APK tidak disimpan di Git atau diunggah publik. APK release tanpa signing
+eksternal adalah internal/debug-signed; bukan izin publikasi. Hasil aktual dan
+hambatan pemeriksaan dicatat pada dokumen security review. Tidak menjalankan emulator.

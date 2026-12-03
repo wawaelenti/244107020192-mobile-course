@@ -1,0 +1,32 @@
+# Risk register - Campus Notify Week 15
+
+Review 3-4 Desember 2026. Rubrik K x D dan baseline berada pada
+[threat-model.md](threat-model.md); bukti/reproduksi ada di
+[security-review.md](security-review.md). Risiko sisa adalah estimasi berbasis
+source dan hasil lokal, bukan hasil pentest perangkat atau persetujuan produksi.
+
+| ID / aset terkait | Risiko awal | Perubahan dan status | Risiko sisa | Keputusan / pemilik / syarat penutupan |
+| --- | --- | --- | --- | --- |
+| SEC-001 / A01 | 9 Kritis | Diperbaiki pada client: login/refresh server, rotasi pasangan token, verifikasi sesi tersimpan, fail-closed. Integrasi backend masih terbuka. | K2 x D3 = 6 Tinggi | **Tidak diterima untuk produksi.** Pemilik backend/project wajib membuktikan otorisasi, expiry, revokasi, dan uji akun nyata terkontrol. Cold start offline kini menolak sesi belum terverifikasi; desain akses offline perlu ditinjau. |
+| SEC-002 / A01, A03 | 6 Tinggi | Diperbaiki lokal: HTTPS + exact origin sebelum token dibaca, tanpa redirect otomatis, timeout terbatas. | K1 x D3 = 3 Sedang | Demo sintetis terbatas dapat berjalan. Pemilik project perlu uji TLS, proxy tidak dipercaya, redirect dan konfigurasi endpoint pada perangkat sebelum data nyata. |
+| SEC-003 / A03, A06 | 4 Sedang | Diperbaiki lokal: logout menghapus credential termasuk BYOK tanpa mereset quota; cache teks memerlukan key aktif. | K1 x D2 = 2 Rendah untuk jalur ini | **Diterima terbatas pada praktikum lokal**, sebab state/pemanggilan sudah diuji dan tidak memakai credential nyata. Rate limit server dan ekstraksi RAM/root tetap di luar kontrol ini. Tinjau ulang sebelum penggunaan nyata. |
+| SEC-004 / A05 | 6 Tinggi | Diperbaiki pada handler global, login dan HTTP error AI; kategori tetap, stack allowlist, detail raw dibuang, delivery gagal tidak rekursif. | K2 x D2 = 4 Sedang | Tradeoff hilangnya detail diagnosis **diterima untuk demo sintetis** demi minimisasi data. Pemilik monitoring harus memeriksa metadata otomatis, native crash, dan catch lain pada perangkat/dashboard sebelum menerima risiko produksi. |
+| SEC-005 / A02 | 6 Tinggi | Manifest/aturan backup dan extraction diperbaiki; cleartext/system-CA policy dinyatakan eksplisit. | K1 x D3 = 3 Sedang | **Diterima hanya untuk demo tanpa data nyata.** Menonaktifkan backup mengurangi kemampuan pemulihan. Pemilik produk perlu menyetujui kebijakan backup dan menguji restore/transfer OEM. Tidak mengatasi SQLite plaintext pada perangkat root. |
+| SEC-006 / A02 | 6 Tinggi | **Terbuka:** schema/namespace catatan belum memisahkan akun dan belum memakai enkripsi eksplisit. | K2 x D3 = 6 Tinggi | **Tidak diterima untuk produksi.** Pemilik data menentukan identitas pemilik, migrasi aman, enkripsi/backup, serta uji pergantian akun. Tidak menghapus data lama demi menyembunyikan temuan. |
+| SEC-007 / A03, A04, A06 | 6 Tinggi / 4 Sedang | **Terbuka:** BYOK client, batas provider, media sementara saat proses mati, retensi pihak ketiga dan metadata otomatis belum dibuktikan aman. | K2 x D3 = 6 Tinggi untuk kerahasiaan; 4 Sedang untuk kuota | **Tidak diterima untuk data nyata.** Pemilik project meninjau pembatasan/revokasi key atau broker backend, pembersihan media, consent/retensi dan rate limit server. |
+| SEC-008 / A05 | 4 Sedang | APK pertama membuktikan permission iklan yang tidak dipakai fitur; APK final membuktikan tiga permission hilang dan metadata pengumpulan/personalisasi iklan false. | K1 x D2 = 2 Rendah untuk permission tersebut | **Diterima terbatas untuk demo sintetis** karena kebijakan manifest sudah dibuktikan pada APK final. SDK metadata lain/consent tidak dinyatakan selesai dan tetap memerlukan review pemilik monitoring. |
+| ENV-01 / A07 | Build/QA belum lengkap | 72 test, analyze, format dan build APK lulus; ZIP/manifest/signature diperiksa. APK masih debug-signed, belum dipasang di Android; CI commit ini belum dijalankan. | Belum dapat disimpulkan untuk native/runtime | **Tidak diterima untuk promosi.** Pemilik rilis harus melengkapi signing produksi, perangkat, jaringan/storage/backup native, backend dan hasil CI. Build lokal bukan pengganti QA perangkat. |
+
+## Batas penerimaan risiko
+
+Penerimaan di tabel adalah keputusan teknis untuk pekerjaan **lokal dengan data
+sintetis**, bukan persetujuan dosen/pemilik layanan dan bukan izin distribusi.
+Tidak ada credential produksi, data pribadi, atau pengunggahan artefak publik
+yang dibenarkan oleh keputusan ini. Penerimaan berakhir ketika beralih ke data
+nyata, perangkat pengguna lain, perluasan distribusi, atau perubahan desain.
+
+Status keseluruhan: **HOLD untuk produksi/perluasan beta**. Enam kelompok
+perbaikan nyata telah dibuat, tetapi risiko tinggi tidak otomatis hilang karena
+test lulus. Setiap penutupan berikutnya memerlukan pemilik, waktu, commit,
+hasil regresi/perangkat dan bukti tersamarkan. Risiko tinggi yang masih terbuka
+memerlukan penanganan, bukan sekadar mengganti label menjadi diterima.

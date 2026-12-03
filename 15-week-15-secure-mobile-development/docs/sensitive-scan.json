@@ -1,0 +1,134 @@
+{
+  "method": "case-insensitive keyword scan of lib; values excluded",
+  "limitations": "Not an entropy scan, SCA, binary audit, or proof that secrets are absent.",
+  "matches": [
+    {
+      "file": "lib/ai/ai_service.dart",
+      "lines": [
+        19,
+        28,
+        29,
+        32,
+        38,
+        52,
+        53,
+        72,
+        178,
+        179,
+        207
+      ],
+      "sha256": "0aa927c3015f759af1c4c6856580efe738cae649833122aa8a4a71697d38d29e",
+      "context_review": "Runtime BYOK/secure-storage names; no embedded Gemini credential."
+    },
+    {
+      "file": "lib/data/api_client.dart",
+      "lines": [
+        6,
+        11
+      ],
+      "sha256": "48d75089b5550c96de19bb588a4d867cb6f89599614e8435b1694c94238564ca",
+      "context_review": "Bearer variable/interceptor; endpoint policy reviewed."
+    },
+    {
+      "file": "lib/data/auth_repository.dart",
+      "lines": [
+        39,
+        40,
+        45,
+        49,
+        50,
+        51,
+        61,
+        62
+      ],
+      "sha256": "b50cf1f2a7085aad626c2da8b05dbefe16391a19a00812ba9ef9d99e85705866",
+      "context_review": "Backend JSON field names, not literal live credentials."
+    },
+    {
+      "file": "lib/data/token_store.dart",
+      "lines": [
+        3,
+        4,
+        8,
+        9,
+        23
+      ],
+      "sha256": "4c00afb958f8395f2f3d68cd38a1b5c0b5574a4b04ce12a3b2c54f254a34522c",
+      "context_review": "Storage key names and credential deletion operations."
+    },
+    {
+      "file": "lib/features/chat_screen.dart",
+      "lines": [
+        173,
+        485,
+        526,
+        552,
+        585
+      ],
+      "sha256": "6443965fb94e07f64040b7765fd12d6f22ba3f59c1fc504f457fee94795787c9",
+      "context_review": "User input handling; hidden key/password field."
+    },
+    {
+      "file": "lib/firebase_options.dart",
+      "lines": [
+        53,
+        63
+      ],
+      "sha256": "b1e0e2c8ba524f863673a8f1b9a70e2b0c81d72b523860dea78d10200ef65c9e",
+      "context_review": "Public Firebase client identifiers; not a private service-account key."
+    },
+    {
+      "file": "lib/pages/login_page.dart",
+      "lines": [
+        18,
+        23,
+        82,
+        102
+      ],
+      "sha256": "27b6968caf58e62772598bd7d2122493a8fb8c1b607b9a4f4bef2d7fa848aaac",
+      "context_review": "Form controllers and dynamic input references."
+    },
+    {
+      "file": "lib/providers/auth_provider.dart",
+      "lines": [
+        7,
+        9,
+        10,
+        23,
+        39,
+        40,
+        41,
+        57,
+        63,
+        66,
+        74
+      ],
+      "sha256": "a8e5b575c9c389e76b22ec7be876de3f42dd65b515399730ada0cd7b230ac9fa",
+      "context_review": "Session verification and provider names."
+    },
+    {
+      "file": "lib/services/push_service.dart",
+      "lines": [
+        20,
+        26,
+        29,
+        77,
+        78,
+        89,
+        118,
+        119,
+        121,
+        122,
+        125,
+        142,
+        146,
+        151,
+        152,
+        155,
+        157
+      ],
+      "sha256": "0be5c68e35d97fd5c465033630841bf323a93374093e57fbf6405ff6b1eb036d",
+      "context_review": "FCM runtime token callback; value not printed."
+    }
+  ]
+}
