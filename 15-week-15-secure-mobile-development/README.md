@@ -13,6 +13,23 @@ status/risiko sisa serta alasan penerimaan terbatas pada
 [risk-register.md](docs/risk-register.md), dan bukti visual pada
 [screenshots](screenshots/README.md).
 
+## AI Challenge lanjutan
+
+[Review AI dengan verifikasi](docs/ai-security-review.md) memuat prompt dengan
+potongan kode tersamarkan, hipotesis OWASP Mobile Top 10 **2024**, koreksi false
+positive/negative, pemeriksaan versi paket, dan keputusan refactoring.
+Temuan tinggi baru **SEC-009** terbukti melalui test: JSON rusak dapat membawa
+isi sumber ke pesan error. Repository catatan dan UI kini memakai pesan tetap,
+tanpa men-stringify atau meneruskan exception mentah. Draft, kegagalan, dan
+retry tetap diperiksa; tidak menghapus data rusak secara otomatis.
+
+Hasil lanjutan: **81 test lulus** (9 test privasi baru), analisis tanpa issue,
+dan format 67 file tanpa perubahan. 20 test terarah juga lulus; test reproduksi
+sebelum refactoring gagal sesuai dugaan kebocoran. Rincian dicatat pada
+[ai-review-verification.json](docs/ai-review-verification.json).
+Hasil 72 test, APK dan tiga screenshot pada review awal adalah snapshot sebelum
+challenge (commit `1d9a53e`); APK belum dibangun ulang untuk refactor ini.
+
 ## Perbaikan nyata
 
 1. Mengganti autentikasi mock dengan kontrak HTTPS backend, memverifikasi sesi

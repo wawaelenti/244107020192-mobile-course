@@ -144,7 +144,11 @@ void main() {
       await tester.tap(_save);
       await tester.pumpAndSettle();
 
-      expect(find.text('Penyimpanan tidak tersedia.'), findsOneWidget);
+      expect(
+        find.text('Gagal menyimpan catatan. Silakan coba lagi.'),
+        findsOneWidget,
+      );
+      expect(find.text('Penyimpanan tidak tersedia.'), findsNothing);
       expect(
         tester.widget<TextFormField>(_title).controller?.text,
         'Jadwal praktikum',

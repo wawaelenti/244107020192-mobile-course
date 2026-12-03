@@ -5,6 +5,7 @@ import '../providers/note_providers.dart';
 import '../widgets/error_view.dart';
 import '../widgets/notes_list.dart';
 import '../../data/providers/note_data_providers.dart';
+import '../../domain/note_error_messages.dart';
 import 'add_note_page.dart';
 
 class NotesScreen extends StatelessWidget {
@@ -41,8 +42,8 @@ class NotesPage extends ConsumerWidget {
     final state = ref.watch(notesProvider);
     return state.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => ErrorView(
-        message: '$e',
+      error: (_, _) => ErrorView(
+        message: NoteErrorMessages.read,
         onRetry: () => ref.invalidate(notesProvider),
       ),
       data: (notes) => RefreshIndicator(

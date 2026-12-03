@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/usecases/add_note.dart';
+import '../../domain/note_error_messages.dart';
 import '../providers/note_providers.dart';
 
 class AddNotePage extends ConsumerStatefulWidget {
@@ -37,7 +38,7 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
     }
     setState(() {
       _saving = false;
-      _error = result.failure?.message ?? 'Gagal menyimpan catatan.';
+      _error = NoteErrorMessages.write;
     });
   }
 

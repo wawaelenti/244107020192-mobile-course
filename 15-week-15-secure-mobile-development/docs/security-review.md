@@ -6,6 +6,14 @@ Implementasi lanjutan berada di [campus_notify](../campus_notify/README.md),
 versi `1.0.2+4`. [Threat model](threat-model.md) tetap menjadi catatan risiko
 awal; status setelah perbaikan ada di [risk register](risk-register.md).
 
+Lanjutan [AI Challenge](ai-security-review.md) memverifikasi dan memperbaiki
+**SEC-009: detail error penyimpanan catatan masuk ke UI**, kategori M6 pada
+OWASP Mobile Top 10 2024, risiko awal K2 x D3 = 6 Tinggi. Prompt tersamarkan,
+bukti test gagal sebelum perbaikan, refactoring, dan keputusan ada di dokumen
+tersebut. Bagian verifikasi APK/72 test di bawah adalah snapshot hardening
+awal commit `1d9a53e`; hasil regresi kode lanjutan dicatat terpisah pada
+[ai-review-verification.json](ai-review-verification.json).
+
 ## Ruang lingkup dan inventaris
 
 | Aset/data | Penyimpanan atau endpoint | Permission / batas kepercayaan |

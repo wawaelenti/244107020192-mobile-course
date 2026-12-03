@@ -108,8 +108,11 @@ void main() {
 
       expect(result.notes, isEmpty);
       expect(result.failure, isA<LocalFailure>());
-      expect(result.failure?.message, contains('Gagal membaca catatan:'));
-      expect(result.failure?.message, contains('disk tidak tersedia'));
+      expect(
+        result.failure?.message,
+        'Gagal membaca catatan. Silakan coba lagi.',
+      );
+      expect(result.failure?.message, isNot(contains('disk tidak tersedia')));
     });
 
     test(
@@ -121,8 +124,11 @@ void main() {
 
         expect(result.note, isNull);
         expect(result.failure, isA<LocalFailure>());
-        expect(result.failure?.message, contains('Gagal menyimpan catatan:'));
-        expect(result.failure?.message, contains('disk penuh'));
+        expect(
+          result.failure?.message,
+          'Gagal menyimpan catatan. Silakan coba lagi.',
+        );
+        expect(result.failure?.message, isNot(contains('disk penuh')));
         expect(database.insertedValues, isNull);
       },
     );

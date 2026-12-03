@@ -4,6 +4,10 @@ Gambar 01 dan 02 adalah hasil capture frame aplikasi yang dirender Flutter test 
 (`RenderRepaintBoundary.toImage`), bukan gambar AI dan bukan screenshot HP,
 emulator, layanan Firebase, atau hasil uji penetrasi perangkat.
 
+Ketiga gambar adalah snapshot hardening awal commit `1d9a53e`. Perubahan
+SEC-009 sesudahnya memiliki [bukti test tersendiri](../docs/ai-security-review.md);
+gambar ini tidak menyatakan APK/UI native hasil refactor sudah diuji ulang.
+
 | Berkas | Apa yang benar-benar ditunjukkan |
 | --- | --- |
 | [01-sec001-before.png](01-sec001-before.png) | Baseline dari source Week 14 yang disalin sebelum hardening: pasangan input sintetis diterima lokal dan Home menampilkan `Login berhasil`. Tidak memakai backend. |

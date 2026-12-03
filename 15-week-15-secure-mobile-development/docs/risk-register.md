@@ -15,7 +15,8 @@ source dan hasil lokal, bukan hasil pentest perangkat atau persetujuan produksi.
 | SEC-006 / A02 | 6 Tinggi | **Terbuka:** schema/namespace catatan belum memisahkan akun dan belum memakai enkripsi eksplisit. | K2 x D3 = 6 Tinggi | **Tidak diterima untuk produksi.** Pemilik data menentukan identitas pemilik, migrasi aman, enkripsi/backup, serta uji pergantian akun. Tidak menghapus data lama demi menyembunyikan temuan. |
 | SEC-007 / A03, A04, A06 | 6 Tinggi / 4 Sedang | **Terbuka:** BYOK client, batas provider, media sementara saat proses mati, retensi pihak ketiga dan metadata otomatis belum dibuktikan aman. | K2 x D3 = 6 Tinggi untuk kerahasiaan; 4 Sedang untuk kuota | **Tidak diterima untuk data nyata.** Pemilik project meninjau pembatasan/revokasi key atau broker backend, pembersihan media, consent/retensi dan rate limit server. |
 | SEC-008 / A05 | 4 Sedang | APK pertama membuktikan permission iklan yang tidak dipakai fitur; APK final membuktikan tiga permission hilang dan metadata pengumpulan/personalisasi iklan false. | K1 x D2 = 2 Rendah untuk permission tersebut | **Diterima terbatas untuk demo sintetis** karena kebijakan manifest sudah dibuktikan pada APK final. SDK metadata lain/consent tidak dinyatakan selesai dan tetap memerlukan review pemilik monitoring. |
-| ENV-01 / A07 | Build/QA belum lengkap | 72 test, analyze, format dan build APK lulus; ZIP/manifest/signature diperiksa. APK masih debug-signed, belum dipasang di Android; CI commit ini belum dijalankan. | Belum dapat disimpulkan untuk native/runtime | **Tidak diterima untuk promosi.** Pemilik rilis harus melengkapi signing produksi, perangkat, jaringan/storage/backup native, backend dan hasil CI. Build lokal bukan pengganti QA perangkat. |
+| SEC-009 / A02, A05 | K2 x D3 = 6 Tinggi | AI Challenge: error JSON benar-benar membawa source ke failure/UI. Repository baca/tulis dan dua batas UI diperbaiki dengan pesan tetap; tidak ada stringify/forwarding raw error. Test memeriksa redaksi, kegagalan, data lama/draft dan retry. | K1 x D2 = 2 Rendah untuk jalur error catatan yang ditinjau | **Diterima hanya untuk demo sintetis** setelah test lokal; hilangnya detail diagnosis dipilih demi minimisasi data. Pemilik project meninjau kode error aman bila dibutuhkan. Tidak menutup SEC-006 atau membuktikan seluruh log/native exception bebas data pribadi. Bukti: [AI review](ai-security-review.md). |
+| ENV-01 / A07 | Build/QA belum lengkap | Regresi lanjutan 81 test, analyze dan format lulus. APK/ZIP/manifest/signature yang diperiksa berasal dari snapshot hardening awal (72 test); belum dibangun ulang setelah SEC-009. APK masih debug-signed, belum dipasang di Android; CI commit lanjutan belum dijalankan. | Belum dapat disimpulkan untuk native/runtime | **Tidak diterima untuk promosi.** Pemilik rilis harus melengkapi build terbaru, signing produksi, perangkat, jaringan/storage/backup native, backend dan hasil CI. Build lokal bukan pengganti QA perangkat. |
 
 ## Batas penerimaan risiko
 
@@ -26,7 +27,7 @@ yang dibenarkan oleh keputusan ini. Penerimaan berakhir ketika beralih ke data
 nyata, perangkat pengguna lain, perluasan distribusi, atau perubahan desain.
 
 Status keseluruhan: **HOLD untuk produksi/perluasan beta**. Enam kelompok
-perbaikan nyata telah dibuat, tetapi risiko tinggi tidak otomatis hilang karena
+hardening awal dan refactoring SEC-009 telah dibuat, tetapi risiko tinggi tidak otomatis hilang karena
 test lulus. Setiap penutupan berikutnya memerlukan pemilik, waktu, commit,
 hasil regresi/perangkat dan bukti tersamarkan. Risiko tinggi yang masih terbuka
 memerlukan penanganan, bukan sekadar mengganti label menjadi diterima.

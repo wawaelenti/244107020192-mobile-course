@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../../core/failures.dart';
 import '../../domain/entities/note.dart';
+import '../../domain/note_error_messages.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../models/note_model.dart';
 
@@ -19,10 +20,10 @@ class NoteRepositoryImpl implements NoteRepository {
       final notes = rows.map((r) => NoteModel.fromMap(r).toEntity()).toList();
 
       return (notes: notes, failure: null);
-    } catch (e) {
+    } catch (_) {
       return (
         notes: const <Note>[],
-        failure: LocalFailure('Gagal membaca catatan: $e'),
+        failure: const LocalFailure(NoteErrorMessages.read),
       );
     }
   }
@@ -56,8 +57,8 @@ class NoteRepositoryImpl implements NoteRepository {
         ),
         failure: null,
       );
-    } catch (e) {
-      return (note: null, failure: LocalFailure('Gagal menyimpan catatan: $e'));
+    } catch (_) {
+      return (note: null, failure: const LocalFailure(NoteErrorMessages.write));
     }
   }
 }

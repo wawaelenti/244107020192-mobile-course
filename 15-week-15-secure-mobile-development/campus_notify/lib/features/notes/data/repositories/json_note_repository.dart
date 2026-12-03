@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import '../../../../core/failures.dart';
 import '../../domain/entities/note.dart';
+import '../../domain/note_error_messages.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../models/note_model.dart';
 
@@ -34,10 +35,10 @@ class JsonNoteRepository implements NoteRepository {
         return result;
       });
       return (notes: notes, failure: null);
-    } catch (error) {
+    } catch (_) {
       return (
         notes: <Note>[],
-        failure: LocalFailure('Gagal membaca catatan browser: $error'),
+        failure: const LocalFailure(NoteErrorMessages.read),
       );
     }
   }
@@ -77,11 +78,8 @@ class JsonNoteRepository implements NoteRepository {
         ]),
       );
       return (note: note.toEntity(), failure: null);
-    } catch (error) {
-      return (
-        note: null,
-        failure: LocalFailure('Gagal menyimpan catatan browser: $error'),
-      );
+    } catch (_) {
+      return (note: null, failure: const LocalFailure(NoteErrorMessages.write));
     }
   }
 }
