@@ -19,6 +19,29 @@ penanganan error storage serta uji 401/403, route, refresh/logout. Lihat
 [security-testing.md](security-testing.md) untuk implementasi dan batas bukti
 terbaru; JSON tiap tahap sengaja dipertahankan sebagai snapshot masing-masing.
 
+## Matriks hardening dan verifikasi
+
+Ringkasan ini menyatukan bukti prioritas tinggi dari beberapa tahap. Test/fake
+membuktikan perilaku client; konfigurasi/inspeksi membuktikan isi file atau
+artefak yang diperiksa. Kolom keterbatasan tidak dinyatakan sudah selesai.
+
+| Perbaikan / prioritas | Kode atau konfigurasi saat ini | Test / bukti yang benar-benar tersedia | Keterbatasan dan status |
+| --- | --- | --- | --- |
+| SEC-001, awal Kritis: autentikasi/restore | [AuthRepository](../campus_notify/lib/data/auth_repository.dart), [AuthNotifier](../campus_notify/lib/providers/auth_provider.dart) | [security_hardening_test.dart](../campus_notify/test/security_hardening_test.dart), [auth_push_test.dart](../campus_notify/test/auth_push_test.dart), [alur sesi](../campus_notify/test/security_session_flow_test.dart); capture sebelum/sesudah pada screenshots. | Client diperbaiki. Verifikasi token dan otorisasi backend nyata tetap terbuka. |
+| SEC-002, awal Tinggi: HTTPS/origin | [EndpointPolicy](../campus_notify/lib/config/endpoint_policy.dart), [API client](../campus_notify/lib/data/api_client.dart) | Test menolak origin/HTTP/user-info sebelum token dibaca, tanpa retry redirect; manifest APK menunjukkan cleartext false. | Kontrak/policy lokal diperiksa; TLS/pinning native belum dibuktikan. |
+| SEC-004, awal Tinggi: redaksi diagnostik | [SafeErrorReporter](../campus_notify/lib/services/safe_error_reporter.dart), [AiService](../campus_notify/lib/ai/ai_service.dart) | [firebase_error_handlers_test.dart](../campus_notify/test/firebase_error_handlers_test.dart) dan [ai_service_test.dart](../campus_notify/test/ai_service_test.dart): canary/pesan provider tidak diteruskan, collector tidak dipanggil, delivery gagal tidak rekursif. | Jalur ditinjau diperbaiki; metadata otomatis/native crash/dashboard belum diaudit. |
+| SEC-005, awal Tinggi: backup/extraction | [Manifest](../campus_notify/android/app/src/main/AndroidManifest.xml), [extraction rules](../campus_notify/android/app/src/main/res/xml/data_extraction_rules.xml) | [Manifest APK awal setelah hardening](apk-manifest-review.txt) memperlihatkan backup/full-backup false dan referensi XML; XML exclude direview. | Konfigurasi diperbaiki. Bukti ini dari APK tahap awal; restore/transfer OEM belum diuji. |
+| SEC-009, awal Tinggi: error catatan | [NoteErrorMessages](../campus_notify/lib/features/notes/domain/note_error_messages.dart), repository dan dua batas UI | [note_error_privacy_test.dart](../campus_notify/test/note_error_privacy_test.dart), test JSON gagal sebelum refactor dan lulus sesudah; [review AI](ai-security-review.md). | Tidak meneruskan raw error pada jalur yang diuji; tidak mengatasi isolasi/enkripsi catatan. |
+| SEC-010, awal Tinggi bersyarat: storage error/logout | [SecureTokenStore](../campus_notify/lib/data/secure_token_store.dart), interceptor dan state sesi | [token_store_test.dart](../campus_notify/test/token_store_test.dart), [session_negative_test.dart](../campus_notify/test/session_negative_test.dart), alur sesi; write kedua gagal, delete gagal, request ditolak, UI logout tertutup. | Penguatan/penanganan client diuji. Rollback/delete fisik dan revokasi server tetap perlu bukti. |
+| Secure storage, SEC-003 Sedang dan pendukung SEC-010 | TokenStore dipisahkan dari SecureTokenStore; bukan migrasi dari SharedPreferences | Fake/adapter storage serta mock plugin memeriksa kedua token, penghapusan BYOK, quota tetap dan cache menolak key yang sudah dihapus. | Enkripsi/Keystore tidak dibuktikan oleh fake. Baseline sudah memakai FlutterSecureStorage. |
+| Secrets/build, pendukung A07/ENV-01 | [Gradle eksternal signing](../campus_notify/android/app/build.gradle.kts), [gitignore](../campus_notify/.gitignore), [AppConfig](../campus_notify/lib/config/app_config.dart) | Review statis memisahkan config publik dari credential; [audit APK](apk-audit.json) tidak menemukan nama file private-key/env yang dilarang; signature APK awal valid dan debug-signed. | Kontrol signing/ignore diwarisi dari Week 14, tidak diklaim sebagai perubahan baru. Signing/Secrets produksi belum dijalankan; pencarian nama file bukan bukti seluruh AOT/resource bebas secret. |
+
+SEC-006 (isolasi/enkripsi catatan) dan SEC-007 (BYOK/media/provider) masih risiko
+tinggi terbuka, bukan perbaikan yang diklaim selesai. Detail keputusan menerima
+risiko tetap di [risk register](risk-register.md). Rencana satu sprint dan
+trade-off skenario industri ada pada [industry challenge](industry-challenge.md),
+sedangkan landasan sumber resmi terkumpul pada [referensi](references.md).
+
 ## Ruang lingkup dan inventaris
 
 | Aset/data | Penyimpanan atau endpoint | Permission / batas kepercayaan |

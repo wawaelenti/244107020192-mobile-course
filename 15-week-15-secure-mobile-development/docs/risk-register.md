@@ -27,8 +27,14 @@ Tidak ada credential produksi, data pribadi, atau pengunggahan artefak publik
 yang dibenarkan oleh keputusan ini. Penerimaan berakhir ketika beralih ke data
 nyata, perangkat pengguna lain, perluasan distribusi, atau perubahan desain.
 
+Pada [industry challenge](industry-challenge.md), dua keputusan demo ini
+dipilih secara eksplisit: R1 kehilangan pemulihan backup (SEC-005), dan R2
+berkurangnya detail diagnosis akibat redaksi (SEC-004/009). Rencana sprint
+membatasi keduanya sampai akhir sprint usulan atau pemicu peninjauan lebih
+awal; bukan persetujuan produksi dan bukan penerimaan risiko lintas akun.
+
 Status keseluruhan: **HOLD untuk produksi/perluasan beta**. Enam kelompok
-hardening awal dan refactoring SEC-009 telah dibuat, tetapi risiko tinggi tidak otomatis hilang karena
+hardening awal serta refactoring SEC-009/010 telah dibuat, tetapi risiko tinggi tidak otomatis hilang karena
 test lulus. Setiap penutupan berikutnya memerlukan pemilik, waktu, commit,
 hasil regresi/perangkat dan bukti tersamarkan. Risiko tinggi yang masih terbuka
 memerlukan penanganan, bukan sekadar mengganti label menjadi diterima.
